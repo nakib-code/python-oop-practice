@@ -9,7 +9,13 @@ from database import (
     get_all_employees,
     init_db,
 )
-from models import Developer, Manager, ROLE_CLASSES, create_employee
+from models import (
+    Developer,
+    Manager,
+    ROLE_CLASSES,
+    calculate_total_payroll,
+    create_employee,
+)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-secret-key-change-me")
@@ -23,6 +29,7 @@ def index():
     employees = get_all_employees()
     manager_count = sum(1 for emp in employees if isinstance(emp, Manager))
     developer_count = sum(1 for emp in employees if isinstance(emp, Developer))
+    total_payroll = calculate_total_payroll(employees)
 
     return render_template(
         "index.html",
@@ -30,6 +37,7 @@ def index():
         total_count=len(employees),
         manager_count=manager_count,
         developer_count=developer_count,
+        total_payroll=total_payroll,
     )
 
 

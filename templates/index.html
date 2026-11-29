@@ -31,7 +31,7 @@
         <section class="page-header">
             <div>
                 <h1>Team Directory</h1>
-                <p class="subtitle">Manage employees powered by Python OOP Inheritance (<code>Employee</code>, <code>Manager</code>, <code>Developer</code>).</p>
+                <p class="subtitle">Manage employees powered by Python OOP Inheritance &amp; Polymorphism (<code>Employee</code>, <code>Manager</code>, <code>Developer</code>).</p>
             </div>
         </section>
 
@@ -48,6 +48,10 @@
                 <span class="stat-label">Developers</span>
                 <span class="stat-value">{{ developer_count }}</span>
             </div>
+            <div class="stat-card">
+                <span class="stat-label">Total Payroll</span>
+                <span class="stat-value">${{ "{:,.2f}".format(total_payroll) }}</span>
+            </div>
         </section>
 
         <section class="card">
@@ -63,6 +67,8 @@
                                 <th>Name</th>
                                 <th>Role</th>
                                 <th>Salary</th>
+                                <th>Bonus</th>
+                                <th>Total Pay</th>
                                 <th>Details (<code>show_details()</code>)</th>
                                 <th class="actions-col">Action</th>
                             </tr>
@@ -77,6 +83,8 @@
                                         </span>
                                     </td>
                                     <td class="emp-salary">{{ employee.format_salary() }}</td>
+                                    <td class="emp-salary">{{ employee.format_bonus() }}</td>
+                                    <td class="emp-salary emp-total-pay">{{ employee.format_total_pay() }}</td>
                                     <td class="emp-details">{{ employee.show_details() }}</td>
                                     <td class="actions-col">
                                         <form

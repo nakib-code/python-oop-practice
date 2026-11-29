@@ -136,7 +136,7 @@ code {
 /* Stats */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 1rem;
     margin-bottom: 1.5rem;
 }
@@ -225,6 +225,10 @@ code {
 .emp-salary {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+}
+
+.emp-total-pay {
+    font-weight: 600;
 }
 
 .emp-details {
@@ -363,6 +367,12 @@ code {
 }
 
 /* Responsive */
+@media (max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media (max-width: 680px) {
     .stats-grid {
         grid-template-columns: 1fr;

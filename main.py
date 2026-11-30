@@ -1,99 +1,198 @@
 
-import math
-import os
-from flask import Flask, flash, redirect, render_template, request, url_for
+from models.customer import Customer
+from models.account import BankAccount
+from models.bank import Bank
 
-from database import (
-    add_employee_record,
-    delete_employee_record,
-    get_all_employees,
-    init_db,
-)
-from models import (
-    Developer,
-    Manager,
-    ROLE_CLASSES,
-    calculate_total_payroll,
-    create_employee,
+
+bank = Bank("ABC Bank")
+
+
+customer1 = Customer(
+    101,
+    "Ahmed",
+    "ahmed@gmail.com",
+    "01712345678"
 )
 
-app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-secret-key-change-me")
-
-# Ensure the SQLite table exists when the app starts
-init_db()
-
-
-@app.route("/")
-def index():
-    employees = get_all_employees()
-    manager_count = sum(1 for emp in employees if isinstance(emp, Manager))
-    developer_count = sum(1 for emp in employees if isinstance(emp, Developer))
-    total_payroll = calculate_total_payroll(employees)
-
-    return render_template(
-        "index.html",
-        employees=employees,
-        total_count=len(employees),
-        manager_count=manager_count,
-        developer_count=developer_count,
-        total_payroll=total_payroll,
-    )
+customer2 = Customer(
+    102,
+    "Rahim",
+    "rahim@gmail.com",
+    "01812345678"
+)
 
 
-@app.route("/add", methods=["GET", "POST"])
-def add_employee():
-    form_data = {"name": "", "salary": "", "role": "Developer"}
+account1 = BankAccount(
+    1001,
+    customer1,
+    "Savings",
+    5000
+)
 
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        salary_raw = request.form.get("salary", "").strip()
-        role = request.form.get("role", "").strip()
-        form_data = {"name": name, "salary": salary_raw, "role": role}
+account2 = BankAccount(
+    1002,
+    customer2,
+    "Current",
+    10000
+)
 
-        errors = []
 
-        if not name:
-            errors.append("Employee name is required.")
+bank.create_account(account1)
+bank.create_account(account2)
 
-        if role not in ROLE_CLASSES:
-            errors.append("Please select a valid role (Manager or Developer).")
 
-        salary = None
-        if not salary_raw:
-            errors.append("Salary is required.")
-        else:
+def main_menu():
+    while True:
+        print("\n================================")
+        print(f"       {bank.bank_name.upper()}")
+        print("       BANK MANAGEMENT SYSTEM")
+        print("================================")
+        print("1. Create Bank Account")
+        print("2. Deposit Money")
+        print("3. Withdraw Money")
+        print("4. Check Account Balance")
+        print("5. Update Customer Information")
+        print("6. Search Bank Account")
+        print("7. Display All Accounts")
+        print("8. Total Accounts")
+        print("9. Exit")
+        print("================================")
+
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
             try:
-                salary = float(salary_raw)
-                if not math.isfinite(salary) or salary <= 0:
-                    errors.append("Salary must be greater than zero.")
+                customer_id = int(input("Enter Customer ID: "))
+                name = input("Enter Customer Name: ")
+                email = input("Enter Email: ")
+                phone = input("Enter Phone: ")
+                account_number = int(input("Enter Account Number: "))
+                account_type = input("Enter Account Type (Savings/Current): ")
+
+                customer = Customer(
+                    customer_id,
+                    name,
+                    email,
+                    phone
+                )
+
+                account = BankAccount(
+                    account_number,
+                    customer,
+                    account_type
+                )
+
+                bank.create_account(account)
+
             except ValueError:
-                errors.append("Salary must be a valid number.")
+                print("Invalid input! Please enter correct information.")
 
-        if errors:
-            for error in errors:
-                flash(error, "error")
-            return render_template("add_employee.html", form_data=form_data)
+        elif choice == "2":
+            try:
+                account_number = int(input("Enter Account Number: "))
+                account = bank.find_account(account_number)
 
-        # Create a Manager or Developer object and save it
-        new_employee = create_employee(name=name, salary=salary, role=role)
-        add_employee_record(new_employee)
+                if account:
+                    amount = float(input("Enter Deposit Amount: "))
+                    account.deposit(amount)
+                else:
+                    print("Account not found!")
 
-        flash(f"Added {new_employee.role} '{new_employee.name}' successfully.", "success")
-        return redirect(url_for("index"))
+            except ValueError:
+                print("Please enter a valid amount or account number.")
 
-    return render_template("add_employee.html", form_data=form_data)
+        elif choice == "3":
+            try:
+                account_number = int(input("Enter Account Number: "))
+                account = bank.find_account(account_number)
 
+                if account:
+                    amount = float(input("Enter Withdrawal Amount: "))
+                    account.withdraw(amount)
+                else:
+                    print("Account not found!")
 
-@app.route("/delete/<int:employee_id>", methods=["POST"])
-def delete_employee(employee_id):
-    deleted = delete_employee_record(employee_id)
-    if deleted:
-        flash("Employee deleted successfully.", "success")
-    else:
-        flash("Employee not found.", "error")
-    return redirect(url_for("index"))
+            except ValueError:
+                print("Please enter a valid amount or account number.")
+
+        elif choice == "4":
+            try:
+                account_number = int(input("Enter Account Number: "))
+                account = bank.find_account(account_number)
+
+                if account:
+                    print(f"Current Balance: {account.balance} BDT")
+                else:
+                    print("Account not found!")
+
+            except ValueError:
+                print("Invalid account number!")
+
+        elif choice == "5":
+            try:
+                account_number = int(input("Enter Account Number: "))
+                account = bank.find_account(account_number)
+
+                if account:
+                    print("\n1. Update Name")
+                    print("2. Update Email")
+                    print("3. Update Phone")
+
+                    update_choice = input("Enter your choice: ")
+
+                    if update_choice == "1":
+                        new_name = input("Enter New Name: ")
+
+                        if new_name.strip():
+                            account.customer.name = new_name
+                            print("Name updated successfully!")
+                        else:
+                            print("Name cannot be empty!")
+
+                    elif update_choice == "2":
+                        new_email = input("Enter New Email: ")
+                        account.customer.email = new_email
+
+                    elif update_choice == "3":
+                        new_phone = input("Enter New Phone: ")
+                        account.customer.phone = new_phone
+
+                    else:
+                        print("Invalid choice!")
+
+                else:
+                    print("Account not found!")
+
+            except ValueError:
+                print("Invalid input!")
+
+        elif choice == "6":
+            try:
+                account_number = int(input("Enter Account Number: "))
+                account = bank.find_account(account_number)
+
+                if account:
+                    account.display_account_info()
+                else:
+                    print("Account not found!")
+
+            except ValueError:
+                print("Invalid account number!")
+
+        elif choice == "7":
+            bank.display_all_accounts()
+
+        elif choice == "8":
+            print(f"Total Bank Accounts: {bank.total_accounts}")
+
+        # Exit
+        elif choice == "9":
+            print("Thank you for using ABC Bank!")
+            break
+
+        else:
+            print("Invalid choice! Please try again.")
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    main_menu()
